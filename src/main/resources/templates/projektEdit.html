@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Edycja projektu</title>
+    <link rel="stylesheet" th:href="@{/css/edit-style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 th:text="${projekt.projektId != null} ? 'Edytuj projekt' : 'Dodaj projekt'">Edycja projektu</h1>
+            <nav>
+                <a th:href="@{/projektList}">Projekty</a>
+                <a th:href="@{/studentList}">Studenci</a>
+            </nav>
+        </header>
+
+        <form th:action="@{/projektEdit}" method="post" class="edit-form" th:object="${projekt}">
+            <input type="hidden" name="projektId" th:value="*{projektId}">
+
+            <div class="form-group">
+                <label for="nazwa">Nazwa projektu:</label>
+                <input type="text" id="nazwa" name="nazwa" th:value="*{nazwa}" required minlength="2" maxlength="100"
+                       th:classappend="${#fields.hasErrors('nazwa')} ? 'error' : ''">
+                <span class="error-message" th:if="${#fields.hasErrors('nazwa')}" th:errors="*{nazwa}">Błąd</span>
+            </div>
+
+            <div class="form-group">
+                <label for="opis">Opis:</label>
+                <textarea id="opis" name="opis" rows="4" maxlength="500"
+                          th:classappend="${#fields.hasErrors('opis')} ? 'error' : ''"
+                          th:text="*{opis}"></textarea>
+                <span class="error-message" th:if="${#fields.hasErrors('opis')}" th:errors="*{opis}">Błąd</span>
+            </div>
+
+            <div class="form-group">
+                <label for="dataOddania">Data oddania:</label>
+                <input type="date" id="dataOddania" name="dataOddania"
+                       th:value="${projekt.dataOddania != null} ? ${#temporals.format(projekt.dataOddania, 'yyyy-MM-dd')} : ''">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-save">Zapisz</button>
+                <button type="submit" name="cancel" value="true" class="btn btn-cancel">Anuluj</button>
+
+                <th:block th:if="${projekt.projektId != null}">
+                    <button type="submit" name="delete" value="true" class="btn btn-delete"
+                            onclick="return confirm('Usunąć projekt?')">Usuń projekt</button>
+                </th:block>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

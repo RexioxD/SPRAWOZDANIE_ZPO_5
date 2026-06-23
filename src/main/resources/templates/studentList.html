@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista studentów</title>
+    <link rel="stylesheet" th:href="@{/css/list-style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Lista studentów</h1>
+            <nav>
+                <a th:href="@{/projektList}">Projekty</a>
+                <a th:href="@{/studentList}" class="active">Studenci</a>
+            </nav>
+        </header>
+
+        <div class="actions">
+            <a th:href="@{/studentEdit}" class="btn btn-add">Dodaj studenta</a>
+        </div>
+
+        <form th:action="@{/studentList}" method="get" class="search-form">
+            <input type="text" name="nazwisko" th:value="${nazwisko}" placeholder="Szukaj po nazwisku...">
+            <button type="submit" class="btn">Szukaj</button>
+            <a th:href="@{/studentList}" class="btn btn-clear">Wyczyść</a>
+        </form>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Imię</th>
+                    <th>Nazwisko</th>
+                    <th>Nr indeksu</th>
+                    <th>Email</th>
+                    <th>Stacjonarny</th>
+                    <th>Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="student : ${pageMode != null ? studenciList : studenci.content}">
+                    <td th:text="${student.studentId}">1</td>
+                    <td th:text="${student.imie}">Jan</td>
+                    <td th:text="${student.nazwisko}">Kowalski</td>
+                    <td th:text="${student.nrIndeksu}">123456</td>
+                    <td th:text="${student.email}">jan@test.pl</td>
+                    <td th:text="${student.stacjonarny} ? 'Tak' : 'Nie'">Tak</td>
+                    <td class="actions-cell">
+                        <a th:href="@{/studentEdit(id=${student.studentId})}" class="btn btn-edit">Edytuj</a>
+                        <form th:action="@{/studentEdit}" method="post" style="display:inline">
+                            <input type="hidden" name="studentId" th:value="${student.studentId}">
+                            <input type="hidden" name="delete" value="true">
+                            <button type="submit" class="btn btn-delete"
+                                    onclick="return confirm('Usunąć studenta?')">Usuń</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${pageMode == null && studenci.totalElements == 0}">
+                    <td colspan="7" class="empty">Brak studentów</td>
+                </tr>
+                <tr th:if="${pageMode != null && studenciList.size() == 0}">
+                    <td colspan="7" class="empty">Brak studentów</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination" th:if="${pageMode == null && studenci.totalPages > 0}">
+            <span>Strona <span th:text="${studenci.number + 1}">1</span> z <span th:text="${studenci.totalPages}">1</span></span>
+            <div>
+                <a th:if="${studenci.hasPrevious()}"
+                   th:href="@{/studentList(page=${studenci.number - 1}, size=${studenci.size}, nazwisko=${nazwisko})}"
+                   class="btn">Poprzednia</a>
+                <a th:if="${studenci.hasNext()}"
+                   th:href="@{/studentList(page=${studenci.number + 1}, size=${studenci.size}, nazwisko=${nazwisko})}"
+                   class="btn">Następna</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

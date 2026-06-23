@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista projektów</title>
+    <link rel="stylesheet" th:href="@{/css/list-style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Lista projektów</h1>
+            <nav>
+                <a th:href="@{/projektList}" class="active">Projekty</a>
+                <a th:href="@{/studentList}">Studenci</a>
+            </nav>
+        </header>
+
+        <div class="actions">
+            <a th:href="@{/projektEdit}" class="btn btn-add">Dodaj projekt</a>
+        </div>
+
+        <form th:action="@{/projektList}" method="get" class="search-form">
+            <input type="text" name="nazwa" th:value="${nazwa}" placeholder="Szukaj po nazwie...">
+            <button type="submit" class="btn">Szukaj</button>
+            <a th:href="@{/projektList}" class="btn btn-clear">Wyczyść</a>
+        </form>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nazwa</th>
+                    <th>Opis</th>
+                    <th>Data oddania</th>
+                    <th>Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="projekt : ${projekty.content}">
+                    <td th:text="${projekt.projektId}">1</td>
+                    <td th:text="${projekt.nazwa}">Nazwa</td>
+                    <td th:text="${projekt.opis}">Opis</td>
+                    <td th:text="${projekt.dataOddania != null} ? ${#temporals.format(projekt.dataOddania, 'yyyy-MM-dd')} : '-'">2026-01-01</td>
+                    <td class="actions-cell">
+                        <a th:href="@{/projektEdit(id=${projekt.projektId})}" class="btn btn-edit">Edytuj</a>
+                        <form th:action="@{/projektEdit}" method="post" style="display:inline">
+                            <input type="hidden" name="projektId" th:value="${projekt.projektId}">
+                            <input type="hidden" name="delete" value="true">
+                            <button type="submit" class="btn btn-delete"
+                                    onclick="return confirm('Usunąć projekt?')">Usuń</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${projekty.totalElements == 0}">
+                    <td colspan="5" class="empty">Brak projektów</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination" th:if="${projekty.totalPages > 0}">
+            <span>Strona <span th:text="${projekty.number + 1}">1</span> z <span th:text="${projekty.totalPages}">1</span></span>
+            <div>
+                <a th:if="${projekty.hasPrevious()}"
+                   th:href="@{/projektList(page=${projekty.number - 1}, size=${projekty.size}, nazwa=${nazwa})}"
+                   class="btn">Poprzednia</a>
+                <a th:if="${projekty.hasNext()}"
+                   th:href="@{/projektList(page=${projekty.number + 1}, size=${projekty.size}, nazwa=${nazwa})}"
+                   class="btn">Następna</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
